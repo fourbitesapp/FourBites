@@ -2,9 +2,11 @@ package com.fourbites.backend.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +26,10 @@ public class NominatimService {
     private static final Logger log = LoggerFactory.getLogger(NominatimService.class);
     private static final long INTERVALO_MINIMO_MS = 1000;
 
+    private static final Set<String> TIPOS_DE_VIA = Set.of(
+            "rua", "r", "avenida", "av", "praca", "pca", "travessa", "tv",
+            "alameda", "al", "estrada", "rodovia", "largo", "viela", "via");
+
     private final RestClient nominatim;
     private long ultimaRequisicao = 0;
 
@@ -40,10 +46,9 @@ public class NominatimService {
         List<String> tentativas = List.of(
                 logradouro + ", " + numero + ", " + bairro + ", " + local,
                 logradouro + ", " + numero + ", " + local,
-                logradouro + ", " + local,
-                bairro + ", " + local);
+                logradouro + ", " + local);
         for (String tentativa : tentativas) {
-            Optional<Coordenadas> resultado = consultar(tentativa, cidade, uf);
+            Optional<Coordenadas> resultado = consultar(tentativa, logradouro, cidade, uf);
             if (resultado.isPresent()) {
                 return resultado;
             }
@@ -51,7 +56,8 @@ public class NominatimService {
         return Optional.empty();
     }
 
-    private synchronized Optional<Coordenadas> consultar(String endereco, String cidade, String uf) {
+    private synchronized Optional<Coordenadas> consultar(String endereco, String logradouro,
+                                                         String cidade, String uf) {
         esperarIntervalo();
         try {
             List<Map<String, Object>> resposta = nominatim.get()
@@ -68,14 +74,13 @@ public class NominatimService {
 
             if (resposta != null) {
                 for (Map<String, Object> lugar : resposta) {
-                    if (ficaEm(lugar, cidade, uf)) {
+                    if (ficaEm(lugar, cidade, uf) && ficaNaRua(lugar, logradouro)) {
                         return Optional.of(new Coordenadas(
                                 arredondar(lugar.get("lat")),
                                 arredondar(lugar.get("lon"))));
                     }
                 }
             }
-            // Ajuda a entender no log do Render o que o Nominatim devolveu quando nada foi aceito
             log.warn("Nominatim não achou \"{}\" dentro de {}/{}. Primeiro resultado: {}", endereco, cidade, uf,
                     resposta == null || resposta.isEmpty() ? "nenhum" : resposta.get(0).get("address"));
             return Optional.empty();
@@ -85,7 +90,6 @@ public class NominatimService {
         }
     }
 
-    // Confere se o resultado é mesmo na cidade e no estado do cadastro.
     private boolean ficaEm(Map<String, Object> lugar, String cidade, String uf) {
         if (!(lugar.get("address") instanceof Map<?, ?> endereco)) {
             return false;
@@ -94,8 +98,6 @@ public class NominatimService {
         if (estado != null && !("BR-" + uf.toUpperCase()).equals(estado)) {
             return false;
         }
-        // A cidade pode vir em campos diferentes conforme o lugar ("city", "town", "municipality"...),
-        // então vale qualquer campo do endereço com o nome exato da cidade.
         String cidadeProcurada = Texto.simplificar(cidade);
         for (Object valor : endereco.values()) {
             if (valor != null && Texto.simplificar(valor.toString()).equals(cidadeProcurada)) {
@@ -103,6 +105,19 @@ public class NominatimService {
             }
         }
         return false;
+    }
+
+    private boolean ficaNaRua(Map<String, Object> lugar, String logradouro) {
+        if (!(lugar.get("address") instanceof Map<?, ?> endereco) || endereco.get("road") == null) {
+            return false;
+        }
+        return nomeDaRua(endereco.get("road").toString()).equals(nomeDaRua(logradouro));
+    }
+
+    private String nomeDaRua(String rua) {
+        String[] partes = Texto.simplificar(rua).replace(".", "").split("\\s+");
+        int inicio = partes.length > 1 && TIPOS_DE_VIA.contains(partes[0]) ? 1 : 0;
+        return String.join(" ", Arrays.copyOfRange(partes, inicio, partes.length));
     }
 
     private void esperarIntervalo() {
