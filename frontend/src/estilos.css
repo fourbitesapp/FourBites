@@ -379,14 +379,14 @@ fieldset.fb-desativado { opacity: 0.5; }
 .fb-post-novo small { color: var(--fb-apagado); }
 
 /* ---------- Gerenciar favoritos e janela ---------- */
-.fb-favorito-edicao { display: flex; overflow: hidden; min-height: 9rem; }
+.fb-favorito-edicao { display: flex; overflow: hidden; height: 100%; min-height: 10rem; }
 .fb-favorito-edicao-foto { position: relative; width: 10rem; flex-shrink: 0; background: var(--fb-creme); }
-.fb-favorito-edicao-foto img { width: 100%; height: 100%; object-fit: cover; }
+.fb-favorito-edicao-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fb-favorito-edicao-foto .fb-numero-favorito { top: 0.6rem; left: 0.6rem; }
 .fb-botao-seta { width: 2.5rem; height: 2.5rem; border-radius: 999px; border: 1.5px solid var(--fb-linha); background: var(--fb-branco); color: var(--fb-tinta); cursor: pointer; }
 .fb-botao-seta:disabled { background: #f6f0ea; color: #cbbcae; cursor: not-allowed; }
 .fb-botao-seta:not(:disabled):hover { border-color: var(--fb-vermelho); color: var(--fb-vermelho); }
-.fb-posicao-livre { display: flex; align-items: center; gap: 1rem; height: 100%; min-height: 9rem; padding: 1.3rem; border: 1.5px dashed #e5c9a8; border-radius: 26px; background: var(--fb-creme); }
+.fb-posicao-livre { display: flex; align-items: center; gap: 1rem; height: 100%; min-height: 10rem; padding: 1.3rem; border: 1.5px dashed #e5c9a8; border-radius: 26px; background: var(--fb-creme); }
 .fb-janela-fundo { position: fixed; inset: 0; z-index: 1500; background: rgba(36, 22, 18, 0.55); display: flex; align-items: center; justify-content: center; padding: 1rem; }
 .fb-janela { background: var(--fb-branco); border-radius: 30px; padding: 2rem; width: 100%; max-width: 36rem; max-height: 90vh; overflow-y: auto; }
 .fb-opcao-substituir { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1rem; border: 1.5px solid var(--fb-linha); border-radius: 18px; background: var(--fb-branco); cursor: pointer; }
@@ -799,7 +799,7 @@ button.fb-total-curtidas:hover { color: var(--fb-vermelho); text-decoration: und
 /* ---------- Celular: telas que ficavam largas demais ---------- */
 @media (max-width: 575px) {
   /* Gerenciar favoritos: foto mais estreita, nome quebra em vez de empurrar os botões para fora */
-  .fb-favorito-edicao { min-height: 0; }
+  .fb-favorito-edicao { min-height: 7.5rem; }
   .fb-favorito-edicao-foto { width: 6.5rem; }
   .fb-favorito-edicao-info { min-width: 0; padding: 0.9rem !important; }
   .fb-favorito-edicao-info .fb-cartao-titulo { font-size: 1.05rem !important; overflow-wrap: anywhere; }
