@@ -97,6 +97,8 @@ function DetalheDoCadastro({ restaurante: r, categorias, aoTerminar }) {
   const [erro, setErro] = useState(null)
   const [aprovando, setAprovando] = useState(false)
   const [pedindoAjustes, setPedindoAjustes] = useState(false)
+  const [confirmandoInativacao, setConfirmandoInativacao] = useState(false)
+  const [inativando, setInativando] = useState(false)
 
   async function aprovar() {
     let escolha = {}
@@ -117,6 +119,19 @@ function DetalheDoCadastro({ restaurante: r, categorias, aoTerminar }) {
     } catch (falha) {
       setErro(falha)
       setAprovando(false)
+    }
+  }
+
+  async function inativar() {
+    setErro(null)
+    setInativando(true)
+    try {
+      await api.adminInativarCadastro(r.id)
+      setConfirmandoInativacao(false)
+      aoTerminar(r, `${r.nome} foi retirado da fila de aprovação.`)
+    } catch (falha) {
+      setErro(falha)
+      setInativando(false)
     }
   }
 
@@ -227,6 +242,9 @@ function DetalheDoCadastro({ restaurante: r, categorias, aoTerminar }) {
 
       <Aviso>{erro?.message}</Aviso>
       <div className="fb-acoes-analise">
+        <button type="button" className="fb-botao fb-botao-contorno" onClick={() => setConfirmandoInativacao(true)} disabled={inativando || aprovando}>
+          Inativar cadastro
+        </button>
         <button type="button" className="fb-botao fb-botao-contorno" onClick={() => setPedindoAjustes(true)}>
           Pedir ajustes
         </button>
@@ -234,6 +252,19 @@ function DetalheDoCadastro({ restaurante: r, categorias, aoTerminar }) {
           {aprovando ? 'Aprovando…' : 'Aprovar e publicar'}
         </button>
       </div>
+
+      {confirmandoInativacao && (
+        <div className="fb-janela-fundo" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && !inativando && setConfirmandoInativacao(false)}>
+          <div className="fb-janela d-flex flex-column gap-3" role="dialog" aria-modal="true" aria-labelledby="titulo-inativar">
+            <h2 id="titulo-inativar" className="m-0">Inativar cadastro?</h2>
+            <p className="mb-0">O cadastro de <strong>{r.nome}</strong> será retirado da fila de aprovação e não será publicado. Os dados serão mantidos no sistema.</p>
+            <div className="fb-acoes-analise">
+              <button type="button" className="fb-botao fb-botao-contorno" onClick={() => setConfirmandoInativacao(false)} disabled={inativando}>Cancelar</button>
+              <button type="button" className="fb-botao fb-botao-principal" onClick={inativar} disabled={inativando}>{inativando ? 'Inativando...' : 'Confirmar inativação'}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {pedindoAjustes && (
         <JanelaMotivo titulo={`Pedir ajustes em ${r.nome}`}

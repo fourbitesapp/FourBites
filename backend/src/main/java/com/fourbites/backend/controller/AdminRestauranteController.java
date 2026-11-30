@@ -55,6 +55,11 @@ public class AdminRestauranteController {
         return analiseService.aprovarCadastro(id, dados);
     }
 
+    @PostMapping("/{id}/inativar")
+    public RestauranteGestaoResponse inativar(@PathVariable Integer id) {
+        return analiseService.inativarCadastro(id);
+    }
+
     @PostMapping("/{id}/rejeitar")
     public RestauranteGestaoResponse rejeitar(@PathVariable Integer id, @Valid @RequestBody RejeitarRequest dados) {
         return analiseService.rejeitarCadastro(id, dados.motivo());

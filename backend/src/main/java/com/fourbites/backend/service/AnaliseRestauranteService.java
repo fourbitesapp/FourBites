@@ -91,6 +91,16 @@ public class AnaliseRestauranteService {
     }
 
     @Transactional
+    public RestauranteGestaoResponse inativarCadastro(Integer id) {
+        Restaurante restaurante = buscarRestaurante(id);
+        exigirPendente(restaurante);
+        restaurante.setStatus(StatusAnalise.REJEITADO);
+        restaurante.setMotivoRejeicao("Cadastro inativado pelo administrador.");
+        restaurante.setDataAnalise(OffsetDateTime.now());
+        return paraResposta(restaurante);
+    }
+
+    @Transactional
     public RestauranteGestaoResponse rejeitarCadastro(Integer id, String motivo) {
         Restaurante restaurante = buscarRestaurante(id);
         exigirPendente(restaurante);
@@ -202,3 +212,4 @@ public class AnaliseRestauranteService {
                 || Texto.simplificar(r.getCategoriaSugerida()).contains(termo);
     }
 }
+

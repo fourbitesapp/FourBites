@@ -167,6 +167,7 @@ export const adminAlterarAtivo = (id, ativo) => chamar('PATCH', `/admin/restaura
 // escolha: {} (categoria já existe), { categoriaId } ou { novaCategoria }
 export const adminAprovarCadastro = (id, escolha) => chamar('POST', `/admin/restaurantes/${id}/aprovar`, escolha)
 export const adminRejeitarCadastro = (id, motivo) => chamar('POST', `/admin/restaurantes/${id}/rejeitar`, { motivo })
+export const adminInativarCadastro = (id) => chamar('POST', `/admin/restaurantes/${id}/inativar`)
 
 export const adminListarAlteracoes = () => chamar('GET', '/admin/alteracoes')
 export const adminAprovarAlteracao = (id) => chamar('POST', `/admin/alteracoes/${id}/aprovar`)
